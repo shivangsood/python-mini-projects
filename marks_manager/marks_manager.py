@@ -1,9 +1,11 @@
 """
-Student Marks Manager (v1)
-Add students with marks in 3 subjects, view the table, and find the topper.
-Nothing is saved to a file yet.
+Student Marks Manager (final)
+Add students with marks in 3 subjects, view the table, find the topper,
+and save/load everything from students.csv.
 """
+import csv
 
+FILE_NAME = "students.csv"
 SUBJECTS = ["Maths", "Physics", "Programming"]
 students = []  # each student is a dict: {"name": str, "roll": str, "marks": [int, int, int]}
 
@@ -75,12 +77,42 @@ def show_topper():
           f"with {sum(best['marks'])}/{100 * len(SUBJECTS)}")
 
 
+def save_students():
+    with open(FILE_NAME, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "roll"] + SUBJECTS)
+        for s in students:
+            writer.writerow([s["name"], s["roll"]] + s["marks"])
+    print(f"Saved {len(students)} student(s) to {FILE_NAME}.")
+
+
+def load_students():
+    loaded = []
+    try:
+        with open(FILE_NAME, newline="") as f:
+            for row in csv.DictReader(f):
+                try:
+                    # csv gives back text, so convert the marks to numbers
+                    marks = [int(row[subject]) for subject in SUBJECTS]
+                    loaded.append({"name": row["name"], "roll": row["roll"], "marks": marks})
+                except (KeyError, ValueError, TypeError):
+                    continue  # skip a damaged row
+    except FileNotFoundError:
+        print(f"No saved file found ({FILE_NAME}).")
+        return
+    students.clear()
+    students.extend(loaded)
+    print(f"Loaded {len(students)} student(s) from {FILE_NAME}.")
+
+
 def print_menu():
     print("\n=== Marks Manager ===")
     print("1. Add student")
     print("2. View all students")
     print("3. Show topper")
-    print("4. Exit")
+    print("4. Save to file")
+    print("5. Load from file")
+    print("6. Exit")
 
 
 def main():
@@ -95,10 +127,14 @@ def main():
             elif choice == "3":
                 show_topper()
             elif choice == "4":
+                save_students()
+            elif choice == "5":
+                load_students()
+            elif choice == "6":
                 print("Bye!")
                 break
             else:
-                print("Please enter a number from 1 to 4.")
+                print("Please enter a number from 1 to 6.")
     except (EOFError, KeyboardInterrupt):
         print("\nBye!")
 
